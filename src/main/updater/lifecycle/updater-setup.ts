@@ -1,7 +1,6 @@
 import { app, powerMonitor } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
-import { quietDesktopPolicy } from '../../../shared/quiet-desktop-policy'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
@@ -58,27 +57,18 @@ export type UpdaterSetupOptions = {
 
 export class UpdaterSetup extends UpdaterDownloadInstall {
   checkForUpdates(): void {
-    if (quietDesktopPolicy.appUpdates) {
-      this.checkForUpdatesInBackground()
-    }
+    this.checkForUpdatesInBackground()
   }
 
   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-    if (quietDesktopPolicy.appUpdates) {
-      super.checkForUpdatesFromMenu(options)
-    }
+    super.checkForUpdatesFromMenu(options)
   }
 
   downloadUpdate(automatic = false): void {
-    if (quietDesktopPolicy.appUpdates) {
-      super.downloadUpdate(automatic)
-    }
+    super.downloadUpdate(automatic)
   }
 
   applyAutomaticUpdatesSetting(): void {
-    if (!quietDesktopPolicy.appUpdates) {
-      return
-    }
     if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
       this.publishDownloadStatus(this.currentStatus)
     } else {
@@ -90,9 +80,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     trigger: UpdateInstallTrigger = 'manual',
     isCurrentTeamRestart?: () => boolean
   ): void {
-    if (quietDesktopPolicy.appUpdates) {
-      super.quitAndInstall(trigger, isCurrentTeamRestart)
-    }
+    super.quitAndInstall(trigger, isCurrentTeamRestart)
   }
 
   isQuittingForUpdate(): boolean {
@@ -142,7 +130,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     channel: ReleaseChannel,
     options?: ReleaseBuildListOptions
   ): Promise<ReleaseBuild[]> {
-    return quietDesktopPolicy.appUpdates ? super.listAvailableReleaseBuilds(channel, options) : []
+    return super.listAvailableReleaseBuilds(channel, options)
   }
 
   dismissNudge(): void {
@@ -154,9 +142,6 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   setupAutoUpdater(mainWindow: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
-    if (!quietDesktopPolicy.appUpdates) {
-      return
-    }
     // Keep direct-window callers compatible; desktop composition supplies the lifecycle getter.
     this.getMainWindow = opts?.getMainWindow ?? (mainWindow ? () => mainWindow : this.getMainWindow)
     this.onBeforeQuitCleanup = opts?.onBeforeQuit ?? null

@@ -6,6 +6,8 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
 import { StarNagCard } from '../../components/star-nag/StarNagCard'
+import { StarNagAgentValueMomentObserver } from '../../components/star-nag/StarNagAgentValueMomentObserver'
+import { StarNagToastHost } from '../../components/star-nag/StarNagToastHost'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
 import { OverlayBoundary } from './app-root-surface-boundaries'
 
@@ -70,9 +72,15 @@ export function AppNotificationCards({
         <WorkspaceCleanupRunCard />
       </OverlayBoundary>
       {quietDesktopPolicy.promotions ? (
-        <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
-          <StarNagCard />
-        </OverlayBoundary>
+        <>
+          <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
+            <StarNagCard />
+          </OverlayBoundary>
+          <OverlayBoundary boundaryId="overlay.star-nag-toast" resetKey={activeView}>
+            <StarNagToastHost />
+          </OverlayBoundary>
+          <StarNagAgentValueMomentObserver />
+        </>
       ) : null}
       <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
         <CodexSharedSettingsNoticeCard />

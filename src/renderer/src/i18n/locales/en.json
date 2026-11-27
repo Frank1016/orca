@@ -2016,6 +2016,10 @@
         }
       }
     },
+    "quietDesktop": {
+      "telemetryOff": "Usage sharing is disabled in this build.",
+      "updatesOff": "In-app updates are disabled in this build."
+    },
     "automaticUpdates": {
       "saveFailed": "Could not save automatic updates.",
       "title": "Automatic updates",

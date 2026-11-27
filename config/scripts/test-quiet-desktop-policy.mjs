@@ -15,7 +15,7 @@ registerHooks({
         specifier.startsWith('.') &&
         !extname(specifier)
       ) {
-        return nextResolve(specifier + '.ts', context)
+        return nextResolve(`${specifier}.ts`, context)
       }
       throw error
     }

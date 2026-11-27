@@ -1,4 +1,5 @@
 import type { BrowserWindow } from 'electron'
+import { quietDesktopPolicy } from '../../shared/quiet-desktop-policy'
 import type {
   LinuxPackageInstallInstructions,
   UpdateCheckOptions,
@@ -50,25 +51,33 @@ export function installRemoteServerUpdate(runtimeId: string): RemoteServerUpdate
 }
 
 export function checkForUpdates(): void {
-  updater.checkForUpdates()
+  if (quietDesktopPolicy.appUpdates) {
+    updater.checkForUpdates()
+  }
 }
 
 export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-  updater.checkForUpdatesFromMenu(options)
+  if (quietDesktopPolicy.appUpdates) {
+    updater.checkForUpdatesFromMenu(options)
+  }
 }
 
 export function applyAutomaticUpdatesSetting(enabled: boolean | undefined): void {
-  if (enabled === true) {
+  if (quietDesktopPolicy.appUpdates && enabled === true) {
     updater.applyAutomaticUpdatesSetting()
   }
 }
 
 export function downloadUpdate(): void {
-  updater.downloadUpdate()
+  if (quietDesktopPolicy.appUpdates) {
+    updater.downloadUpdate()
+  }
 }
 
 export function quitAndInstall(): void {
-  updater.quitAndInstall()
+  if (quietDesktopPolicy.appUpdates) {
+    updater.quitAndInstall()
+  }
 }
 
 export function snoozeRequiredUpdate(): Promise<void> {
@@ -99,7 +108,7 @@ export async function listAvailableReleaseBuilds(
   channel: ReleaseChannel,
   options?: ReleaseBuildListOptions
 ): Promise<ReleaseBuild[]> {
-  return updater.listAvailableReleaseBuilds(channel, options)
+  return quietDesktopPolicy.appUpdates ? updater.listAvailableReleaseBuilds(channel, options) : []
 }
 
 export function dismissNudge(): void {
@@ -114,5 +123,7 @@ export function setupAutoUpdater(
   mainWindow: BrowserWindow | null,
   opts?: UpdaterSetupOptions
 ): void {
-  updater.setupAutoUpdater(mainWindow, opts)
+  if (quietDesktopPolicy.appUpdates) {
+    updater.setupAutoUpdater(mainWindow, opts)
+  }
 }

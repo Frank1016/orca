@@ -1334,6 +1334,10 @@
       "muteNotificationsDescription": "不再发送系统通知。未读圆点仍会显示。",
       "teamDisabled": "你的团队已关闭 bots。"
     },
+    "quietDesktop": {
+      "telemetryOff": "此版本已禁用使用数据共享。",
+      "updatesOff": "此版本已禁用应用内更新。"
+    },
     "automaticUpdates": {
       "title": "自动更新",
       "description": "在支持此功能的桌面安装中，Orca 会在定期检查时下载符合条件的更新，并自动重启以完成安装。",
