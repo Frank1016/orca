@@ -62,6 +62,7 @@ jobs:
       - name: Make Windows installer without publishing a release
         run: pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --publish never
       - name: Verify packaged desktop with disposable profile
+        timeout-minutes: 5
         run: node config/scripts/test-quiet-desktop-packaged.mjs dist/win-unpacked/Orca.exe
       - name: Bind installer to this build
         shell: pwsh
