@@ -1,4 +1,5 @@
 import { URL } from 'node:url'
+import { quietDesktopPolicy } from '../../shared/quiet-desktop-policy'
 import { MAX_BUNDLE_BYTES } from './diagnostic-bundle-limits'
 import { postBodyForJson, postJsonForJson } from './diagnostic-upload-http'
 
@@ -32,6 +33,9 @@ type UploadResponse = {
 }
 
 export async function uploadBundle(opts: UploadBundleOptions): Promise<UploadBundleResult> {
+  if (!quietDesktopPolicy.diagnosticUploads) {
+    throw new Error('Diagnostic uploads are disabled in this build.')
+  }
   const bytes = Buffer.byteLength(opts.payload)
   if (bytes > MAX_BUNDLE_BYTES) {
     throw new Error(`bundle exceeds 4 MiB cap (${bytes} bytes)`)

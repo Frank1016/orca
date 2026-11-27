@@ -12,6 +12,7 @@ import { logStartupMilestone } from '../../startup/diagnostics/startup-diagnosti
 import { applyProxyToElectronUpdaterSession } from './electron-updater-proxy-session'
 import { updaterErrorMessage } from './updater-coded-error'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { quietDesktopPolicy } from '../../../shared/quiet-desktop-policy'
 import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import {
   getActiveTeamCapabilities,
@@ -145,6 +146,9 @@ function setupAutoUpdaterWithAppProxy(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): void {
+  if (!quietDesktopPolicy.appUpdates) {
+    return
+  }
   // Starts synchronously, so the session request guard holds the first update check until it settles.
   void applyProxyToElectronUpdaterSession(nativeSettings.getSettings())
   setupAutoUpdater(mainWindow, buildUpdaterSetupOptions(nativeSettings, options))
@@ -177,6 +181,9 @@ export function scheduleMainWindowAutoUpdaterSetup(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): void {
+  if (!quietDesktopPolicy.appUpdates) {
+    return
+  }
   // Cold Windows/Defender makes electron-updater require slow (#7225); defer past paint, with a timer for crash-looping renderers.
   let updaterSetupDone = false
   let updaterSetupFallback: ReturnType<typeof setTimeout> | null = null

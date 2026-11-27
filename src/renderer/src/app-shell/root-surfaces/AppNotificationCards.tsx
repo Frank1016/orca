@@ -1,5 +1,6 @@
 import { Suspense, type JSX } from 'react'
 import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
+import { quietDesktopPolicy } from '../../../../shared/quiet-desktop-policy'
 import { AgentCliUpdateCard } from '../../components/agent-cli-update/AgentCliUpdateCard'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
@@ -41,7 +42,7 @@ export function AppNotificationCards({
 }): JSX.Element {
   return (
     <NotificationCardStack>
-      {chatUiHereCornerCardOpen ? (
+      {quietDesktopPolicy.promotions && chatUiHereCornerCardOpen ? (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.chat-ui-here-corner-card" resetKey={activeView}>
             <ChatUiHereCornerCard onClose={onChatUiHereCornerCardClose} />
@@ -53,7 +54,7 @@ export function AppNotificationCards({
           <AgentCliUpdateCard />
         </OverlayBoundary>
       ) : null}
-      {shouldMountUpdateCard ? (
+      {quietDesktopPolicy.appUpdates && shouldMountUpdateCard ? (
         <Suspense fallback={null}>
           <OverlayBoundary boundaryId="overlay.update-card" resetKey={activeView}>
             <UpdateCard />
@@ -68,9 +69,11 @@ export function AppNotificationCards({
       <OverlayBoundary boundaryId="overlay.workspace-cleanup-run" resetKey={activeView}>
         <WorkspaceCleanupRunCard />
       </OverlayBoundary>
-      <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
-        <StarNagCard />
-      </OverlayBoundary>
+      {quietDesktopPolicy.promotions ? (
+        <OverlayBoundary boundaryId="overlay.star-nag" resetKey={activeView}>
+          <StarNagCard />
+        </OverlayBoundary>
+      ) : null}
       <OverlayBoundary boundaryId="overlay.codex-shared-settings-notice" resetKey={activeView}>
         <CodexSharedSettingsNoticeCard />
       </OverlayBoundary>

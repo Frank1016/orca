@@ -1,0 +1,83 @@
+name: Quiet desktop validation
+
+on:
+  push:
+    branches: [local-first-privacy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quiet-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  unit:
+    if: github.repository == 'Frank1016/orca' && github.ref_name == 'local-first-privacy'
+    uses: ./.github/workflows/unit-tests.yml
+    with:
+      runner: ubuntu-24.04
+      node_versions: '[24]'
+      shards: '[{"index":1,"count":8},{"index":2,"count":8},{"index":3,"count":8},{"index":4,"count":8},{"index":5,"count":8},{"index":6,"count":8},{"index":7,"count":8},{"index":8,"count":8}]'
+      download_selection_plan: false
+
+  source-check:
+    if: github.repository == 'Frank1016/orca' && github.ref_name == 'local-first-privacy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: config/.bun-version
+          no-cache: true
+      - run: pnpm check:changed --base=f105ca47275a05867d505857d99ea45a2c0a395b --maxWorkers=2
+      - run: node --test config/scripts/test-quiet-desktop-policy.mjs
+
+  windows-package:
+    if: github.repository == 'Frank1016/orca' && github.ref_name == 'local-first-privacy'
+    runs-on: windows-2022
+    timeout-minutes: 75
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+      - uses: ./.github/actions/install-mobile-dependencies
+      - run: pnpm build:release
+      - run: pnpm run ensure:electron-runtime
+      - name: Make Windows installer without publishing a release
+        run: pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --publish never
+      - name: Verify packaged desktop with disposable profile
+        run: node config/scripts/test-quiet-desktop-packaged.mjs dist/win-unpacked/Orca.exe
+      - name: Bind installer to this build
+        shell: pwsh
+        run: |
+          $inst = @(Get-ChildItem dist -File -Filter '*setup*.exe')
+          if ($inst.Count -ne 1) { throw 'Expected exactly one Windows setup executable' }
+          [pscustomobject]@{
+            commit = $env:GITHUB_SHA
+            file = $inst[0].Name
+            sha256 = (Get-FileHash -LiteralPath $inst[0].FullName).Hash.ToLowerInvariant()
+          } | ConvertTo-Json | Set-Content -LiteralPath dist/quiet-build.json -Encoding utf8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quiet-orca-windows-${{ github.sha }}
+          path: |
+            dist/*setup*.exe
+            dist/quiet-build.json
+          if-no-files-found: error
+          retention-days: 7

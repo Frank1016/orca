@@ -2,6 +2,7 @@
 
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
+import { quietDesktopPolicy } from '../../shared/quiet-desktop-policy'
 import type { Store } from '../persistence/loading-store/store'
 import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
 
@@ -48,6 +49,9 @@ function isEnvVarTruthy(name: string): boolean {
 }
 
 function resolveEnvOverride(): ConsentState | null {
+  if (!quietDesktopPolicy.telemetry) {
+    return { effective: 'disabled', reason: 'orca_disabled' }
+  }
   if (isEnvVarTruthy('DO_NOT_TRACK')) {
     return { effective: 'disabled', reason: 'do_not_track' }
   }

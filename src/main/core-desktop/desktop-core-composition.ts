@@ -9,6 +9,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { BrowserClientPageAutomationRpc } from '../browser/client-pages/execution/browser-client-page-automation-runtime'
 import { StarNagService } from '../star-nag/service'
+import { quietDesktopPolicy } from '../../shared/quiet-desktop-policy'
 import { EmulatorBridge } from '../emulator/emulator-bridge'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import {
@@ -279,9 +280,11 @@ export async function composeDesktopCore(
   installAgentTurnWorktreeActivity()
   await initializeMainProcessPlugins(core, store)
   scheduleStalePluginGitTempSweep()
-  core.starNag = new StarNagService(store, core.stats!)
-  core.starNag.start()
-  core.starNag.registerIpcHandlers()
+  if (quietDesktopPolicy.promotions) {
+    core.starNag = new StarNagService(store, core.stats!)
+    core.starNag.start()
+    core.starNag.registerIpcHandlers()
+  }
   startBrowserAutomation(core, runtime, native)
   let releaseProviderMaintenance: () => void = () => {}
   const providerMaintenanceReady = new Promise<void>((resolve) => {

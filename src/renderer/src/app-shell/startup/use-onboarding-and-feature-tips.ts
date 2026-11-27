@@ -17,6 +17,7 @@ import { useAppStore } from '../../store/index'
 import { isWebClientLocation } from '../platform/web-client-location'
 import { useBotsEnabled, useHasBot } from '../../lib/bot-catalog'
 import type { OnboardingState } from '../../../../shared/onboarding/onboarding-state-types'
+import { quietDesktopPolicy } from '../../../../shared/quiet-desktop-policy'
 
 export type OnboardingGate = ReturnType<typeof useOnboardingAndFeatureTips>
 
@@ -67,11 +68,13 @@ export function useOnboardingAndFeatureTips() {
       return
     }
     // Classify existing profiles once; auto-tour only first-run onboarding users.
-    actions.setContextualToursAutoEligible(shouldShowOnboarding(onboarding))
+    actions.setContextualToursAutoEligible(
+      quietDesktopPolicy.promotions && shouldShowOnboarding(onboarding)
+    )
   }, [actions, contextualToursAutoEligible, onboarding, onboardingLoaded, persistedUIReady])
 
   useEffect(() => {
-    if (!persistedUIReady) {
+    if (!quietDesktopPolicy.promotions || !persistedUIReady) {
       return
     }
 
@@ -96,7 +99,7 @@ export function useOnboardingAndFeatureTips() {
   }, [persistedUIReady])
 
   useEffect(() => {
-    if (!persistedUIReady) {
+    if (!quietDesktopPolicy.promotions || !persistedUIReady) {
       return
     }
 
@@ -121,6 +124,9 @@ export function useOnboardingAndFeatureTips() {
   }, [actions, persistedUIReady])
 
   useEffect(() => {
+    if (!quietDesktopPolicy.promotions) {
+      return
+    }
     const featureTipsDecision = getFeatureTipsAppOpenDecision({
       activeModal,
       cliInstalled: featureTipCliInstalled,
@@ -187,7 +193,8 @@ export function useOnboardingAndFeatureTips() {
     settings
   ])
 
-  const shouldRender = onboarding !== null && shouldShowOnboarding(onboarding)
+  const shouldRender =
+    quietDesktopPolicy.promotions && onboarding !== null && shouldShowOnboarding(onboarding)
   return useMemo(
     () => ({
       applyStartupOnboardingState,

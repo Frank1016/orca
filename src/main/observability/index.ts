@@ -25,6 +25,7 @@ import {
 import { setActiveSink, startSpan } from './tracer'
 import { setSecurePathHardeningReporter } from '../../shared/secure-storage/secure-path-hardening-report'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
+import { quietDesktopPolicy } from '../../shared/quiet-desktop-policy'
 
 const CI_ENV_VARS = [
   'CI',
@@ -63,7 +64,8 @@ function inCI(): boolean {
 export function resolveObservabilityConsent(): ObservabilityConsent {
   const dnt = envOn('DO_NOT_TRACK')
   const orcaDisabled = envOn('ORCA_TELEMETRY_DISABLED')
-  const diagnosticsDisabled = envOn('ORCA_DIAGNOSTICS_DISABLED')
+  const diagnosticsDisabled =
+    !quietDesktopPolicy.diagnosticUploads || envOn('ORCA_DIAGNOSTICS_DISABLED')
   const ci = inCI()
 
   if (ci) {

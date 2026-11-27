@@ -6,6 +6,7 @@ import type * as events from '../../shared/telemetry/telemetry-event-classificat
 import type { OptInVia } from '../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { Store } from '../persistence/loading-store/store'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+import { quietDesktopPolicy } from '../../shared/quiet-desktop-policy'
 import { consumeBurstToken, resetBurstCapsForSession } from './burst-cap'
 import {
   noteTelemetryEventQueued,
@@ -74,7 +75,13 @@ export function initTelemetry(store: Store, scheduleStart: postHogStart.StartSch
   postHogStart.resetStart()
   recordSharingAtLaunch(store)
 
-  if (!TELEMETRY_ENABLED || !IS_OFFICIAL_BUILD || BUILD_IDENTITY === null || WRITE_KEY === null) {
+  if (
+    !quietDesktopPolicy.telemetry ||
+    !TELEMETRY_ENABLED ||
+    !IS_OFFICIAL_BUILD ||
+    BUILD_IDENTITY === null ||
+    WRITE_KEY === null
+  ) {
     return
   }
 

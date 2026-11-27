@@ -1,5 +1,6 @@
 import os from 'node:os'
 import { app, ipcMain } from 'electron'
+import { quietDesktopPolicy } from '../../../shared/quiet-desktop-policy'
 import { readFeedbackImagesDelivered, validateFeedbackImages } from './feedback-image-attachments'
 import type {
   FeedbackRequestFailure,
@@ -173,6 +174,13 @@ async function submitFeedbackWithDiagnosticBundle(
 export async function submitFeedback(
   args: InternalFeedbackSubmitArgs
 ): Promise<FeedbackSubmitResult> {
+  if (!quietDesktopPolicy.diagnosticUploads) {
+    return {
+      ok: false,
+      status: null,
+      error: 'Feedback and crash uploads are disabled in this build.'
+    }
+  }
   // Ignore discarded crash-lane images instead of rejecting over unused attachments.
   if (args.submissionType !== 'crash' && args.images !== undefined) {
     const imageError = validateFeedbackImages(args.images)

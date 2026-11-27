@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../../../../shared/telemetry/telemetry-consent-types'
+import { quietDesktopPolicy } from '../../../../../shared/quiet-desktop-policy'
 import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
 import {
@@ -75,10 +76,10 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
   }, [settings.telemetry?.optedIn])
 
   const blocked = computeBlockedReason(consent)
-  const toggleChecked = settings.telemetry?.optedIn === true
+  const toggleChecked = quietDesktopPolicy.telemetry && settings.telemetry?.optedIn === true
 
   const handleToggle = async (): Promise<void> => {
-    if (blocked || inFlight) {
+    if (!quietDesktopPolicy.telemetry || blocked || inFlight) {
       return
     }
     setInFlight(true)
@@ -126,14 +127,22 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
             'auto.components.settings.PrivacyPane.fe904ac984',
             'Share anonymous usage data'
           )}
-          aria-describedby={blocked ? PRIVACY_PANE_BLOCKED_HELPER_ID : undefined}
-          disabled={blocked !== null || inFlight}
+          aria-describedby={
+            !quietDesktopPolicy.telemetry || blocked ? PRIVACY_PANE_BLOCKED_HELPER_ID : undefined
+          }
+          disabled={!quietDesktopPolicy.telemetry || blocked !== null || inFlight}
           onCheckedChange={() => void handleToggle()}
         />
       </div>
 
-      {blocked ? <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} /> : null}
-      <PrivacyDiagnosticsSection />
+      {!quietDesktopPolicy.telemetry ? (
+        <p id={PRIVACY_PANE_BLOCKED_HELPER_ID} className="pb-2 text-xs text-muted-foreground">
+          {t('settings.quietDesktop.telemetryOff', 'Usage sharing is disabled in this build.')}
+        </p>
+      ) : blocked ? (
+        <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} />
+      ) : null}
+      {quietDesktopPolicy.diagnosticUploads ? <PrivacyDiagnosticsSection /> : null}
     </SettingsGroup>
   )
 }
