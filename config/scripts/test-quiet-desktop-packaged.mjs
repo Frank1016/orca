@@ -7,6 +7,7 @@ import {
   assertElectronResolvedIsolatedHome,
   createElectronHomeIsolation
 } from '../../tests/e2e/desktop/electron-fixtures/electron-home-isolation.ts'
+import { closeElectronAppForE2E } from '../../tests/e2e/desktop/electron-fixtures/electron-process-shutdown.ts'
 
 const executablePath = resolve(process.argv[2] || 'dist/win-unpacked/Orca.exe')
 const testProfile = realpathSync.native(mkdtempSync(join(tmpdir(), 'orca-quiet-packaged-')))
@@ -89,6 +90,6 @@ try {
 } finally {
   stage = 'desktop shutdown'
   console.log('Closing the disposable packaged desktop.')
-  await app.close()
+  await closeElectronAppForE2E(app, { cleanupDaemonsForUserDataDir: testProfile })
   clearTimeout(watchdog)
 }

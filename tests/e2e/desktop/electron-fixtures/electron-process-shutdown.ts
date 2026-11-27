@@ -2,10 +2,10 @@ import type { ChildProcess } from 'node:child_process'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { cleanupE2ECrashpad } from './electron-crashpad-cleanup'
-import { recordElectronShutdownTiming } from './electron-shutdown-timing'
+import { cleanupE2ECrashpad } from './electron-crashpad-cleanup.ts'
+import { recordElectronShutdownTiming } from './electron-shutdown-timing.ts'
 import type { ElectronApplication } from '@stablyai/playwright-test'
-import { getElectronProcessForE2E } from './electron-process-handle'
+import { getElectronProcessForE2E } from './electron-process-handle.ts'
 
 const GRACEFUL_CLOSE_TIMEOUT_MS = 10_000
 const PROCESS_EXIT_TIMEOUT_MS = 5_000
